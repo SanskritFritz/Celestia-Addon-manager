@@ -35,16 +35,14 @@ end
 # argv[1]: URL
 # argv[2]: parent folders
 function scrape_titles
-    set --local parent_folder_name "$argv[2]"
+    set --local parent_folder "$argv[2]"
     curl --silent "$argv[1]" | awk -f "titles.awk" |
-    while read --local path title
-        set folder_name "/"(sanitize $title)
-        echo "$path:$parent_folder_name$folder_name:$title"
-        set --local url "https://celestia.mobi/$path"
-        # Scrape subpage for more titles, except for "Scripts"
-        if not string match --quiet "/scripts" "$folder_name"; \
-        and string match --quiet --regex "/(category|categories)/" "$path"
-            scrape_titles "$url" "$parent_folder_name$folder_name"
+    while read --local urlpath title
+        set folder "/"(sanitize $title)
+        echo "$urlpath:$parent_folder$folder:$title"
+        # Scrape subpage for more titles
+        if string match --quiet --regex "/(category|categories)/" "$urlpath"
+            scrape_titles "https://celestia.mobi/$urlpath" "$parent_folder$folder"
         end
     end
 end

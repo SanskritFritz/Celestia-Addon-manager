@@ -799,6 +799,12 @@
 /resources/item/77B2AE5B-3333-150A-B679-55188F76E772:/nebulae/m-97-owl-nebula:M 97 (Owl Nebula)
 /resources/item/384061F4-591D-321F-6867-5BF41B66F956:/nebulae/m1-92-minkowski-s-footprint:M1-92 (Minkowski's Footprint)
 /resources/category/09877309-D214-43E2-AE37-C9F716D5EF78:/scripts:Scripts
+/resources/item/426CFBCC-9034-4219-A592-70E1BFB078B7:/scripts/enhanced-tour-of-mars:Enhanced Tour of Mars
+/resources/item/C5DB24E8-CAA0-4D5D-BCB0-01CB43440A58:/scripts/enhanced-tour-of-mercury:Enhanced Tour of Mercury
+/resources/item/1973F4D9-5C84-4342-AFF4-723C6BBAFA25:/scripts/mark-exoplanets-confirmed:Mark Exoplanets (Confirmed)
+/resources/item/62C6E26B-D781-2C74-B0AF-74B0A06022AF:/scripts/sound-demo:Sound Demo
+/resources/item/CF235E5D-A21F-4CD7-8D98-EFC0D05921CC:/scripts/space-opera:Space Opera
+/resources/item/D1ECEA5D-C6A7-4CD2-BDA6-E08DBD7E7168:/scripts/space-opera-with-sound:Space Opera (with sound)
 /resources/categories/B2E44BE0-9DF7-FAB9-92D4-F8D323D31250:/solar-system:Solar System
 /resources/categories/C789D7FC-F80E-EBDA-94BA-79FBE31FF9C1:/solar-system/asteroids-and-neos:Asteroids and NEOs
 /resources/category/D0D46DCA-E587-4884-86CB-BDD43483B111:/solar-system/asteroids-and-neos/earth-impactors:Earth Impactors
