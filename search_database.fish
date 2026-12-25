@@ -49,13 +49,22 @@ end
 # Main entry
 # argv[1]: category to start from.
 function main
-    # Allow to select only one category when only categories are listed
+    set sciptname $(status basename)
+    set footer $(printf '%s\n%s' \
+        "'*': installed; '>': category; <tab> <shift-tab> select entry; <ctrl-a> select all visible" \
+        "<ctrl-right> on a category filters to its members" | string collect)
+     
+    # No multiselect is allowed when only categories are listed
     test $only_categories -eq 0;  and set --local multiselect "--multi"
 
     build_tree "./database/$argv[1]" |
-    column --table --separator (printf '\t') | fzf --exact $multiselect --layout=reverse |
+    column --table --separator (printf '\t') |
+    fzf --exact $multiselect --layout=reverse --no-sort --bind 'ctrl-a:select-all' \
+        --footer "$footer" \
+        --bind 'ctrl-right:transform-query(./extract-pattern.sh {})' |
     while read --local selected_row
         set --local folder (string match --regex --groups-only -- ' \(([^)]+)\)$' "$selected_row")
+        echo "$selected_row"
         if test $only_categories -eq 0
             if test (string match --regex '^\*' "$selected_row")
                 uninstall_addon "$folder"
@@ -70,7 +79,8 @@ function main
 end
 
 
-# Main
+
+
 argparse 'c/categories' -- $argv
 set --global only_categories 0
 set --query _flag_categories; and set only_categories 1
