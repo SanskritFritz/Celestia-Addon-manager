@@ -50,17 +50,18 @@ end
 # argv[1]: category to start from.
 function main
     set sciptname $(status basename)
-    set footer $(printf '%s\n%s' \
-        "'*': installed; '>': category; <tab> <shift-tab> select entry; <ctrl-a> select all visible" \
-        "<ctrl-right> on a category filters to its members" | string collect)
-     
+    set footer $(printf '%s\n%s\n%s' \
+        "Markers:   * installed;  > category;" \
+        "Shortcuts: <ctrl-a> select/deselect all; <ctrl-right> list members of category" \
+        "For more see https://shortcut-tools.com/en/shortcuts/fzf/" | string collect)
+
     # No multiselect is allowed when only categories are listed
     test $only_categories -eq 0;  and set --local multiselect "--multi"
 
     build_tree "./database/$argv[1]" |
     column --table --separator (printf '\t') |
-    fzf --exact $multiselect --layout=reverse --no-sort --bind 'ctrl-a:select-all' \
-        --footer "$footer" \
+    fzf --exact $multiselect --layout=reverse --no-sort --footer "$footer" \
+        --bind 'ctrl-a:toggle-all' \
         --bind 'ctrl-right:transform-query(./extract-pattern.sh {})' |
     while read --local selected_row
         set --local folder (string match --regex --groups-only -- ' \(([^)]+)\)$' "$selected_row")
@@ -79,14 +80,12 @@ function main
 end
 
 
-
-
+# Command line flags:
+# -c/--categories
+# Categories view just pre-selects, then populate the list only for that category.
+# argv[1]: Path to use under ./database.
 argparse 'c/categories' -- $argv
 set --global only_categories 0
 set --query _flag_categories; and set only_categories 1
 
-# Command line flags:
-# -c/--categories
-main
-
-# Categories view just pre-selects, then populate the list only for that category.
+main "$argv[1]"
