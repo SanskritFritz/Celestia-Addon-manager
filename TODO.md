@@ -1,1 +1,2 @@
+- Merge all 3 scripts into one, and check if all-addons.txt or the database is missing.
 - Loading order, based on add-on dependencies: create more `ExtrasDirectories` in `celestia.cfg` (dependencies are defined in the `*.ssc` file, first row, second field). The Add-ons are read in `ExtrasDirectories` order.
