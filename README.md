@@ -1,0 +1,1 @@
+# Celestia add-on manager

@@ -41,6 +41,7 @@ function scrape_titles
     while read --local urlpath title
         test -n "$argv[3]";  and set parent_title "$argv[3]: ";
         set folder "/"(sanitize $title)
+        set title (printf "$title" | sed 's|&amp;|\&|g')
         echo "$urlpath:$parent_folder$folder:$parent_title$title"
         # Scrape subpage for more titles
         if string match --quiet --regex -- "/(category|categories)/" "$urlpath"
@@ -50,4 +51,10 @@ function scrape_titles
 end
 
 # Main
-scrape_titles 'https://celestia.mobi/resources/categories' | tee all-addons.list
+# ** CONFIG **
+# __celestia_addons_database
+
+set --global database "~/.local/share/celestia-addons-manager/database/"
+set --query __celestia_addons_database;  and set --global database "$__celestia_addons_database"
+
+scrape_titles 'https://celestia.mobi/resources/categories' | tee "$database/all-addons.list"

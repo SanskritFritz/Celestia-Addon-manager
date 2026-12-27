@@ -28,12 +28,12 @@ function build_tree
     for longname in "$argv[1]"/*/
         set --local shortname (string match --groups-only --regex -- "^$database/([^)]+)/\$" "$longname")
 
-        if test -f "./$longname/item";  and test $only_categories -eq 1;
+        if test -f "$longname/item";  and test $only_categories -eq 1;
             # No items listed when -c/--categories.
             continue
         end
 
-        printf '%s\n' (prefix $shortname)(cat "./$longname/title")(printf '\t')"($shortname)"
+        printf '%s\n' (prefix $shortname)(cat "$longname/title")(printf '\t')"($shortname)"
         build_tree "$longname"
     end
 end
@@ -101,14 +101,13 @@ function main
 end
 
 # ** CONFIG **
-
 # __celestia_addons_database
 # __celestia_extras_dir
 
 set --global celestia_extras "/usr/share/celestia/extras"
 set --query __celestia_extras_dir;  and set --global celestia_extras "$__celestia_extras_dir"
 
-set --global database "./database"
+set --global database "~/.local/share/celestia-addons-manager/database/"
 set --query __celestia_addons_database;  and set --global database "$__celestia_addons_database"
 
 # Command line flags:
