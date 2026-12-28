@@ -1,5 +1,13 @@
 #!/usr/bin/env fish
 
+# Set up and handle
+# - relevant section in $HOME/.celestia.cfg 
+# - extras folders in $celestia_extras_base/
+# argv[1]: extras folder index
+function handle_extras_config
+    true
+
+end
 
 # Convert title to a filesystem-safe string.
 # argv[1]: Title
@@ -70,24 +78,41 @@ function create_database
 end
 
 
-# Return * if add-on is installed.
-# argv[1]: short folder name.
-function prefix
-    set --local is_installed
-    set --local is_category
+# Read extras subfolder from database ./item.
+# argv[1]: database folder
+function get_extras_index
+    set --local extras_idx
+    read --silent --line extras_idx < "$database/$argv[1]/item"
+    # If "item" is empty, set default.
+    test -z extras_idx;  and set extras_idx "01"
+    printf '%s' "$extras_idx"
+end
 
-    set is_installed " "
-    if test -d "$celestia_extras/$argv[1]"
-        set is_installed "*"
-    end
+
+# Read title from database ./title.
+# argv[1]: database folder
+function get_title
+    set --local title
+    read --silent --line title < "$database/$argv[1]/title"
+    printf '%s' "$title"
+end
+
+# Return '* ' if add-on is installed.
+#        '> ' if add-on is a category.
+# argv[1]: short folder name.
+function set_prefix
+    set --local prefix '  '
+
     if test -f "$database/$argv[1]/item"
-        set is_category " "
+        # The file 'item' contains the number to extras/01 .../02 ...
+        if test -d "$celestia_extras_base/"$(get_extras_index "$argv[1]")"/$argv[1]"
+            set prefix '* '
+        end
     else
-        set is_category ">"
-        # Category should not be shown as installed.
-        set is_installed " "
+        set prefix '> '
     end
-    printf '%s %s ' "$is_installed" "$is_category"
+
+    printf '%s' "$prefix"
 end
 
 
@@ -103,32 +128,39 @@ function build_tree
             continue
         end
 
-        printf '%s\n' (prefix $shortname)(cat "$longname/title")(printf '\t')"($shortname)"
+        printf '%s\n' (set_prefix $shortname)(get_title "$shortname")(printf '\t')"($shortname)"
         build_tree "$longname"
     end
 end
 
 
 # Install add-on
-# argv[1]: folder
+# argv[1]: database folder
 function install_addon
+    set --local title $(get_title "$argv[1]")
+    set --local extras_idx $(get_extras_index "$argv[1]")
     set --local url "https://celestia.mobi/"(cat "$database/$argv[1]/url")"/addon.zip"
     set --local addon_zip "$database/$argv[1]/addon.zip"
 
-    echo "* Installing: '"$(cat "$database/$argv[1]/title")"'"
+    echo "* Installing: $title"
     if not test -f "$addon_zip"
+        # Download addon.zip if not already there.
+        # Warning: this way it's not checked if new version is available.
         curl --silent --show-error --location --output "$addon_zip" "$url"
     end
-    sudo mkdir --parents "$celestia_extras/$argv[1]"
-    sudo bsdtar -xf "$addon_zip" -C "$celestia_extras/$argv[1]"
+    mkdir --parents "$celestia_extras_base/$extras_idx/$argv[1]"
+    bsdtar -xf "$addon_zip" -C "$celestia_extras_base/$extras_idx/$argv[1]"
 end
 
 
 # Uninstall add-on
-# argv[1]: folder
+# argv[1]: database folder
 function uninstall_addon
-    echo "* Uninstalling '"$(cat "$database/$argv[1]/title")"'"
-    sudo rm --recursive "$celestia_extras/$argv[1]"
+    set --local title $(get_title "$argv[1]")
+    set --local extras_idx $(get_extras_index "$argv[1]")
+
+    echo "* Uninstalling: $title"
+    rm --recursive "$celestia_extras_base/$extras_idx/$argv[1]"
 end
 
 
@@ -152,9 +184,7 @@ function main
     while read --local selected_row
         set --local folder (string match --regex --groups-only -- ' \(([^)]+)\)$' "$selected_row")
         if test $only_categories -eq 0
-            # Cache sudo
-            sudo -v
-            if test (string match --regex '^. >' "$selected_row")
+            if test (string match --regex '^> ' "$selected_row")
                 printf '%s\n\n' "I can't (un)install a category. Select its members."
                 continue
             end
@@ -175,13 +205,18 @@ end
 
 # ** CONFIG **
 # __celestia_addons_database
-# __celestia_extras_dir
+# __celestia_extras_base
 
-set --global celestia_extras "/usr/share/celestia/extras"
-set --query __celestia_extras_dir;  and set --global celestia_extras "$__celestia_extras_dir"
 
-set --global database "~/.local/share/celestia-addons-manager/database/"
-set --query __celestia_addons_database;  and set --global database "$__celestia_addons_database"
+# The "extras/01" folder will have those addons that don't depend on others.
+# The rest will go down to the next, as dependencies define it (/02, /03 etc).
+# FIXME .celestia.cfg must be adjusted for more dirs!
+set --global celestia_extras_base "$HOME/.local/share/celestia-addons-manager/extras"
+set --query __celestia_extras_base;  and set celestia_extras_base "$__celestia_extras_base"
+
+# Database of addons, as scraped from homepage.
+set --global database "$HOME/.local/share/celestia-addons-manager/database/"
+set --query __celestia_addons_database;  and set database "$__celestia_addons_database"
 
 # Command line flags:
 # -c/--categories
