@@ -1,11 +1,31 @@
 #!/usr/bin/env fish
 
-# Set up and handle
-# - relevant section in $HOME/.celestia.cfg 
-# - extras folders in $celestia_extras_base/
+# Set up and handle ~/.celestia.cfg
+#     and extras/01 .../02 etc folders.
+# TODO fix following warning:
+# Warning: this function completely overwrites ~/.celestia.cfg!
 # argv[1]: extras folder index
-function handle_extras_config
-    true
+function handle_extras
+    set --local celestia_cfg "$HOME/.celestia.cfg"
+    set --local line_wanted '    "'"$celestia_extras_base"'/'$argv[1]'"'
+    if test -f $celestia_cfg;  and grep --silent "$line_wanted" "$celestia_cfg"
+        # .celestia.cfg already contains the line needed,
+        # so we assume the extras/$argv[1] folder also exists.
+        return
+    end
+
+    set --local cfg_contents 'Configuration'
+    set --append cfg_contents '{'
+    set --append cfg_contents '  ExtrasDirectories ['
+    for extras_idx in $(seq --equal-width 01 $argv[1])
+        # Zero padded numbers are the folder names.
+        set --append cfg_contents '    "'"$celestia_extras_base"'/'$extras_idx'"'
+        mkdir --parents "$celestia_extras_base/$extras_idx"
+    end
+    set --append cfg_contents '  ]'
+    set --append cfg_contents '}'
+
+    printf '%s\n' $cfg_contents > "$celestia_cfg"
 
 end
 
